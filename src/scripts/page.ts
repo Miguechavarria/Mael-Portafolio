@@ -21,49 +21,47 @@ const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 });
 
 const tasks: (() => void)[] = [];
 
+// Origen del zoom = el punto más "dentro" de una letra: se dibuja la palabra en un canvas con la misma
+// fuente y se toma el centro del tramo relleno más ancho de una fila (el trazo más grueso).
+// El <text> vive dentro de <mask> (no se pinta): su caja sale de getBBox + la matriz de pantalla del SVG.
+function holeOrigin(svg: SVGSVGElement, word: SVGTextElement) {
+  const ctm = svg.getScreenCTM(), bb = word.getBBox(), m = svg.getBoundingClientRect();
+  if (!ctm || !bb.width) return '';
+  const s = ctm.a, bl = ctm.e + bb.x * s, bt = ctm.f + bb.y * s;
+  const W = Math.round(bb.width * s), Hh = Math.round(bb.height * s);
+  const base = ctm.f + word.y.baseVal[0].value * s - bt; // línea base en coords del canvas
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  const cs = getComputedStyle(word);
+  g.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * s}px ${cs.fontFamily}`;
+  g.fontStretch = 'extra-condensed'; // ctx.font no acepta porcentajes de ancho
+  // textLength estira los glifos al ancho de la caja: se replica escalando en x
+  const real = g.measureText(word.textContent!).width;
+  g.setTransform(W / real, 0, 0, 1, 0, 0);
+  g.fillText(word.textContent!, 0, base);
+  const row = Math.round(base - parseFloat(cs.fontSize) * s * 0.33), data = g.getImageData(0, row, W, 1).data;
+  let best = [0, 0], start = -1;
+  for (let x = 0; x <= W; x++) {
+    const on = x < W && data[x * 4 + 3] > 128;
+    if (on && start < 0) start = x;
+    if (!on && start >= 0) { if (x - start > best[1] - best[0]) best = [start, x]; start = -1; }
+  }
+  return `${bl - m.left + (best[0] + best[1]) / 2}px ${bt - m.top + row}px`;
+}
+
 // ── Hero: el scroll escala el SVG (MAEL con agujeros) hasta que una letra llena la pantalla.
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const mask = document.querySelector<SVGSVGElement>('[data-hero-mask]');
 const heroCopy = document.querySelector<HTMLElement>('[data-hero-copy]');
-const heroVideo = hero?.querySelector('video');
 if (hero && mask) {
   let word = mask.querySelector('text')!;
-  let origin = '';
-  const setOrigin = () => {
-    // Origen del zoom = el punto más "dentro" de una letra: se dibuja MAEL en un canvas con la misma
-    // fuente y se toma el centro del tramo relleno más ancho de la fila media (el trazo más grueso).
-    // El <text> vive dentro de <mask> (no se pinta): su caja sale de getBBox + la matriz de pantalla del SVG.
-    const ctm = mask.getScreenCTM(), bb = word.getBBox(), m = mask.getBoundingClientRect();
-    if (!ctm || !bb.width) return;
-    const s = ctm.a, bl = ctm.e + bb.x * s, bt = ctm.f + bb.y * s;
-    const W = Math.round(bb.width * s), Hh = Math.round(bb.height * s);
-    const base = ctm.f + word.y.baseVal[0].value * s - bt; // línea base en coords del canvas
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
-    const g = cv.getContext('2d', { willReadFrequently: true })!;
-    const cs = getComputedStyle(word);
-    g.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * s}px ${cs.fontFamily}`;
-    g.fontStretch = 'extra-condensed'; // ctx.font no acepta porcentajes de ancho
-    // textLength estira los glifos al ancho de la caja: se replica escalando en x
-    const real = g.measureText(word.textContent!).width;
-    g.setTransform(W / real, 0, 0, 1, 0, 0);
-    g.fillText(word.textContent!, 0, base);
-    const row = Math.round(base - parseFloat(cs.fontSize) * s * 0.33), data = g.getImageData(0, row, W, 1).data;
-    let best = [0, 0], start = -1;
-    for (let x = 0; x <= W; x++) {
-      const on = x < W && data[x * 4 + 3] > 128;
-      if (on && start < 0) start = x;
-      if (!on && start >= 0) { if (x - start > best[1] - best[0]) best = [start, x]; start = -1; }
-    }
-    origin = `${bl - m.left + (best[0] + best[1]) / 2}px ${bt - m.top + row}px`;
-    mask.style.transformOrigin = origin;
-  };
   const measure = () => {
     // pantalla vertical: MA/EL apilado en un viewBox vertical para que la palabra sea grande
     const tall = innerHeight > innerWidth;
     hero.classList.toggle('tall', tall);
     mask.setAttribute('viewBox', tall ? '0 0 900 1600' : '0 0 1600 900');
     word = mask.querySelector<SVGTextElement>(tall ? '.w-tall' : '.w-wide')!;
-    const t = mask.style.transform; mask.style.transform = ''; setOrigin(); mask.style.transform = t;
+    const t = mask.style.transform; mask.style.transform = ''; mask.style.transformOrigin = holeOrigin(mask, word); mask.style.transform = t;
   };
   document.fonts.ready.then(measure);
   addEventListener('resize', measure);
@@ -76,42 +74,156 @@ if (hero && mask) {
   });
 }
 
-// ── Teatro: un escenario fijo; el capítulo i ocupa [i, i+1) del progreso total.
+// Colores de proyecto: --c fondo y --k tinta en claro; en oscuro el fondo sale del más oscuro (--lo) y el texto del más claro (--hi).
+const lum = (hex: string) => { const v = parseInt(hex.slice(1), 16); return 0.2126 * (v >> 16) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255); };
+const paint = (el: HTMLElement) => {
+  const c = el.dataset.color!, k = el.dataset.inkColor!;
+  const [hi, lo] = lum(c) > lum(k) ? [c, k] : [k, c];
+  el.style.setProperty('--c', c); el.style.setProperty('--k', k);
+  el.style.setProperty('--hi', hi); el.style.setProperty('--lo', lo);
+  el.dataset.hi = hi;
+};
+const barInk = (el: HTMLElement) => (root.classList.contains('dark') ? el.dataset.hi! : el.dataset.inkColor!);
+
+// ── Teatro: un escenario fijo; el capítulo i ocupa [i, i+1) del progreso total. Dentro de un capítulo nada depende
+// del scroll (videos en bucle, imágenes que pasan solas, título en marquesina); el scroll solo mueve la "cámara"
+// en la transición al siguiente, y cada cambio usa un movimiento distinto.
 const theatre = document.querySelector<HTMLElement>('[data-theatre]');
 if (theatre) {
   const chapters = [...theatre.querySelectorAll<HTMLElement>('[data-chapter]')];
   const n = chapters.length;
   theatre.style.setProperty('--n', String(n));
-  let active = -1;
-  const players = chapters.map((ch, i) => {
-    ch.style.setProperty('--c', ch.dataset.color!);
-    ch.style.setProperty('--k', ch.dataset.inkColor!);
-    return initSequence(ch, () => clamp(progressOf(theatre) * n - i));
+  chapters.forEach(paint);
+  const big = fine && innerWidth >= 900; // desenfoques solo en escritorio (en móvil cuestan demasiado)
+  const W = 0.55; // fracción final de cada capítulo dedicada a la transición
+  const KINDS = ['portal', 'dolly', 'pan', 'orbit'] as const;
+
+  // Contenido que corre solo: video en bucle o imágenes que se funden cada HOLD ms.
+  const HOLD = 2600, t0 = performance.now();
+  const shows = chapters.map((ch) => {
+    const video = ch.querySelector('video');
+    const tcEl = ch.querySelector<HTMLElement>('[data-tc]');
+    if (video) return { video, draw: () => { if (tcEl) { const f = Math.floor(video.currentTime * 24); tcEl.textContent = `00:00:${p2(Math.floor(f / 24))}:${p2(f % 24)}`; } } };
+    const seq = JSON.parse(ch.dataset.seq!);
+    const dur = seq.type === 'sprite' ? (seq.frames / 24) * 1000 : seq.frames.length * HOLD;
+    return { video: null, draw: initSequence(ch, () => ((performance.now() - t0) / dur) % 1) };
   });
-  const title = chapters.map((c) => c.querySelector<HTMLElement>('[data-title]')!);
-  const media = chapters.map((c) => c.querySelector<HTMLElement>('.chapter-media')!);
-  tasks.push(() => {
-    const P = progressOf(theatre) * n;
-    const cur = Math.min(n - 1, Math.floor(P));
-    chapters.forEach((ch, i) => {
-      const t = P - i;
-      // entrada como tinta: círculo desde el centro durante el último 22 % del capítulo anterior
-      const r = i === 0 ? 1 : ease(clamp((t + 0.22) / 0.22));
-      ch.style.clipPath = r >= 1 ? 'none' : `circle(${r * 75}vmax at 50% 55%)`;
-      ch.style.visibility = r > 0 ? 'visible' : 'hidden';
-      if (r > 0 && t < 1.05) {
-        const lt = clamp(t);
-        title[i].style.transform = `translate3d(${(0.5 - lt) * 40}vw, 0, 0)`;
-        media[i].style.transform = `translate3d(0, ${(0.5 - lt) * 6}vh, 0) scale(${1.06 - lt * 0.08})`;
-        players[i]();
+
+  // Portal: se cala la palabra del capítulo entrante y el zoom entra por una de sus letras.
+  const portal = theatre.querySelector<SVGSVGElement>('[data-portal]')!;
+  const pWord = portal.querySelector('text')!;
+  let portalKey = '';
+  const setPortal = (inn: HTMLElement, out: HTMLElement) => {
+    const tall = innerHeight > innerWidth;
+    const key = `${inn.dataset.chapter}|${tall}|${root.classList.contains('dark')}`;
+    if (key === portalKey) return;
+    portalKey = key;
+    portal.setAttribute('viewBox', tall ? '0 0 900 1600' : '0 0 1600 900');
+    pWord.setAttribute('x', tall ? '450' : '800');
+    pWord.setAttribute('y', tall ? '1000' : '640');
+    pWord.setAttribute('textLength', tall ? '840' : '1480');
+    portal.classList.toggle('tall', tall);
+    pWord.textContent = inn.dataset.word!.toUpperCase();
+    portal.style.setProperty('--pf', getComputedStyle(out).backgroundColor);
+    portal.style.transform = '';
+    portal.style.transformOrigin = holeOrigin(portal, pWord);
+  };
+  addEventListener('resize', () => (portalKey = ''));
+  new MutationObserver(() => (portalKey = '')).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  const reset = (ch: HTMLElement) => {
+    const s = ch.style;
+    s.transform = s.transformOrigin = s.opacity = s.filter = s.zIndex = s.clipPath = '';
+  };
+  // centro de la pantalla del capítulo (sin transformar) y escala para que esa pantalla cubra el viewport
+  const screenBox = (ch: HTMLElement) => {
+    const r = ch.querySelector('.screen')!.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.max(innerWidth / r.width, innerHeight / r.height) * 1.08 };
+  };
+  let dolly: ReturnType<typeof screenBox> | null = null, dollyFor = -1;
+
+  const scene = (kind: (typeof KINDS)[number], q: number, out: HTMLElement, inn: HTMLElement) => {
+    switch (kind) {
+      case 'portal': { // como el hero: el capítulo se disuelve en un plano de color con la palabra calada y la cámara la atraviesa
+        setPortal(inn, out);
+        const a = clamp(q / 0.3), z = ease(clamp((q - 0.3) / 0.7));
+        out.style.zIndex = '6';
+        out.style.opacity = String(1 - a);
+        out.style.transform = `scale(${1 + a * 0.06})`;
+        portal.style.visibility = 'visible';
+        portal.style.opacity = String(Math.min(a * 2, 1 - clamp((q - 0.93) / 0.07)));
+        portal.style.transform = `scale(${1 + z * z * 90})`;
+        inn.style.transform = `scale(${1.18 - z * 0.18})`;
+        break;
       }
+      case 'dolly': { // la cámara empuja hacia la pantalla del proyecto hasta atravesarla
+        if (dollyFor !== +out.dataset.chapter!) { out.style.transform = ''; dolly = screenBox(out); dollyFor = +out.dataset.chapter!; }
+        const a = clamp(q / 0.7), e = a * a * a, b = ease(clamp((q - 0.55) / 0.45));
+        out.style.transformOrigin = `${dolly!.x}px ${dolly!.y}px`;
+        out.style.transform = `scale(${1 + e * (dolly!.k - 1)})`;
+        inn.style.opacity = String(b);
+        inn.style.transform = `scale(${1.3 - b * 0.3})`;
+        if (big) inn.style.filter = b < 1 ? `blur(${(1 - b) * 14}px)` : '';
+        break;
+      }
+      case 'pan': { // barrido rápido de cámara hacia la izquierda, con desenfoque de movimiento
+        const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2;
+        out.style.transform = `translate3d(${-e * 100}vw, 0, 0) rotate(${-e * 4}deg)`;
+        inn.style.transform = `translate3d(${(1 - e) * 100}vw, 0, 0) rotate(${(1 - e) * 4}deg)`;
+        if (big) out.style.filter = inn.style.filter = `blur(${Math.sin(Math.PI * q) * 10}px)`;
+        break;
+      }
+      case 'orbit': { // la cámara se aleja y gira: el capítulo queda como una tarjeta que se va al fondo
+        const e = ease(q);
+        out.style.zIndex = '6';
+        out.style.transform = `perspective(1400px) translate3d(0, 0, ${-e * 900}px) rotateY(${-e * 55}deg)`;
+        out.style.opacity = String(1 - clamp((q - 0.6) / 0.4));
+        out.style.clipPath = `inset(0 round ${e * 3}rem)`;
+        inn.style.transform = `scale(${1.12 - e * 0.12})`;
+        break;
+      }
+    }
+  };
+
+  let active = -1, onScreen = false;
+  tasks.push(() => {
+    const P = clamp(progressOf(theatre) * n, 0, n - 1e-6);
+    const cur = Math.floor(P);
+    const q = cur < n - 1 ? clamp((P - cur - (1 - W)) / W) : 0;
+    const kind = KINDS[cur % KINDS.length];
+    portal.style.visibility = 'hidden';
+    chapters.forEach((ch, i) => {
+      reset(ch);
+      ch.style.visibility = i === cur || (q > 0 && i === cur + 1) ? 'visible' : 'hidden';
     });
-    if (P >= 0 && P < n) root.style.setProperty('--bar-ink', chapters[cur].dataset.inkColor!);
-    if (cur !== active) {
-      active = cur;
-      chapters.forEach((ch, i) => { ch.inert = i !== cur; });
+    if (q > 0) scene(kind, q, chapters[cur], chapters[cur + 1]);
+    else dollyFor = -1;
+    const now = q > 0.5 ? cur + 1 : cur;
+    if (P > 0) root.style.setProperty('--bar-ink', barInk(chapters[now]));
+    if (now !== active) {
+      active = now;
+      chapters.forEach((ch, i) => { ch.inert = i !== now; });
     }
   });
+
+  // Bucle de contenido: solo corre con el teatro en pantalla; los videos visibles suenan (mudos), el resto en pausa.
+  let raf = 0;
+  const loop = () => {
+    raf = 0;
+    chapters.forEach((ch, i) => {
+      const vis = onScreen && ch.style.visibility === 'visible';
+      const v = shows[i].video;
+      if (v) { if (vis && v.paused) v.play().catch(() => {}); else if (!vis && !v.paused) v.pause(); }
+      if (vis) shows[i].draw();
+    });
+    if (onScreen && !document.hidden) raf = requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    if (onScreen) shows.forEach((s) => s.video && (s.video.preload = 'auto'));
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { rootMargin: '50% 0px' }).observe(theatre);
+  document.addEventListener('visibilitychange', () => { if (!raf) raf = requestAnimationFrame(loop); });
 }
 
 // ── Archivo: carrusel 3D solo en escritorio con WebGL; si no, queda la lista horizontal.
@@ -130,17 +242,14 @@ if (archive && host && gl && fine && innerWidth >= 900) {
 }
 
 // ── Cabecera de caso con el color del proyecto (CSSOM: la CSP no permite style en línea).
-document.querySelectorAll<HTMLElement>('[data-color]:not([data-chapter])').forEach((el) => {
-  el.style.setProperty('--c', el.dataset.color!);
-  el.style.setProperty('--k', el.dataset.inkColor!);
-});
+document.querySelectorAll<HTMLElement>('[data-color]:not([data-chapter])').forEach(paint);
 
 // ── La barra toma el color de lo que tiene debajo.
 const caseHead = document.querySelector<HTMLElement>('.case-head');
 tasks.push(() => {
   const under = (el?: HTMLElement | null) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; };
   if (under(hero)) root.style.setProperty('--bar-ink', '#f3ecdf');
-  else if (under(caseHead)) root.style.setProperty('--bar-ink', caseHead!.dataset.inkColor!);
+  else if (under(caseHead)) root.style.setProperty('--bar-ink', barInk(caseHead!));
   else if (!under(theatre)) root.style.removeProperty('--bar-ink');
 });
 

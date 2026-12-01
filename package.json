@@ -12,7 +12,8 @@
     "astro": "astro",
     "media": "node scripts/media.mjs",
     "test": "node --test tests/",
-    "hero-reel": "node scripts/hero-reel.mjs"
+    "hero-reel": "node scripts/hero-reel.mjs",
+    "chapter-loops": "node scripts/chapter-loops.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

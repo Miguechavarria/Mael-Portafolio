@@ -35,17 +35,21 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
     </div>
   </section>
 
-  <!-- Teatro: un escenario fijo; cada proyecto destacado es un capítulo de color que entra como tinta. -->
+  <!-- Teatro: un escenario fijo; cada proyecto es un capítulo y entre capítulos hay un movimiento de cámara distinto. -->
   <section class="theatre" id="trabajo" data-theatre aria-label="Trabajo seleccionado" data-count={featured.length}>
     <div class="theatre-stage">
       {featured.map((p, i) => {
         const m = mediaFor(p.id);
-        const vertical = m.sequence.type === 'sprite' && m.sequence.fh > m.sequence.fw;
+        const loop = m.videos[0] && u(`/media/${p.id}/loop`);
+        const vertical = m.videos[0] ? m.videos[0].h > m.videos[0].w : m.sequence.type === 'sprite' && m.sequence.fh > m.sequence.fw;
+        const word = p.data.title.replace(/ para .*/, '');
         return (
-          <article class:list={['chapter', { vertical }]} data-chapter={i} data-seq={JSON.stringify(m.sequence)} data-color={p.data.color} data-ink-color={p.data.ink} aria-labelledby={`c-${p.id}`}>
-            <p class="chapter-title" aria-hidden="true" data-title>{p.data.title.replace(/ para .*/, '')}</p>
+          <article class:list={['chapter', { vertical }]} data-chapter={i} data-seq={loop ? undefined : JSON.stringify(m.sequence)} data-word={word} data-color={p.data.color} data-ink-color={p.data.ink} aria-labelledby={`c-${p.id}`}>
+            <p class="chapter-title" aria-hidden="true"><span>{word} — {word} — </span><span>{word} — {word} — </span></p>
             <figure class="chapter-media" data-cursor={m.videos[0] ? 'Play' : 'Ver'}>
-              <canvas aria-hidden="true"></canvas>
+              {loop
+                ? <video class="screen" src={loop + '.mp4'} poster={loop + '.webp'} muted loop playsinline preload="none" aria-hidden="true"></video>
+                : <canvas class="screen" aria-hidden="true"></canvas>}
               <figcaption class="chapter-tc"><span class="rec" aria-hidden="true"></span><span data-tc>00:00:00:00</span></figcaption>
             </figure>
             <div class="chapter-meta">
@@ -63,6 +67,16 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
           </article>
         );
       })}
+      <!-- Portal: color plano con las letras del siguiente proyecto caladas; la cámara entra por una letra (como el hero). -->
+      <svg class="portal" data-portal viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <mask id="portal-mask" maskUnits="userSpaceOnUse" x="-8000" y="-8000" width="17600" height="16900">
+            <rect x="-8000" y="-8000" width="17600" height="16900" fill="#fff" />
+            <text x="800" y="640" text-anchor="middle" textLength="1480" lengthAdjust="spacingAndGlyphs" class="portal-word"></text>
+          </mask>
+        </defs>
+        <rect x="-8000" y="-8000" width="17600" height="16900" class="portal-fill" mask="url(#portal-mask)" />
+      </svg>
     </div>
   </section>
 

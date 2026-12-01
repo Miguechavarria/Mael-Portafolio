@@ -1,7 +1,7 @@
 import type { Sequence } from '../lib/media';
 
-// Secuencia que avanza con el scroll: la sección es alta y su escenario es sticky;
-// el progreso dentro de la sección elige el fotograma (sprites) o mezcla dos imágenes.
+// Secuencia en un canvas: el progreso 0..1 (tiempo o scroll) elige el fotograma (sprites)
+// o mezcla dos imágenes; las imágenes van en bucle (la última se funde con la primera).
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((ok, fail) => {
@@ -40,7 +40,7 @@ export function initSequence(section: HTMLElement, external?: () => number) {
   };
 
   function draw(p: number, force = false) {
-    const f = p * (total - 1);
+    const f = seq.type === 'sprite' ? p * (total - 1) : (p % 1) * total;
     const key = seq.type === 'sprite' ? Math.round(f) : Math.round(f * 40); // imágenes: 40 pasos de mezcla
     if (key === last && !force) return;
     if (seq.type === 'sprite') {
@@ -56,7 +56,7 @@ export function initSequence(section: HTMLElement, external?: () => number) {
       } else return;
     } else {
       const i = Math.floor(f), t = Math.min(1, Math.max(0, (f - i - 0.55) / 0.45)); // pausa y luego fundido
-      const a = imgs[i], b = imgs[i + 1];
+      const a = imgs[i], b = imgs[(i + 1) % total];
       if (!a) return;
       ctx.globalAlpha = 1;
       ctx.fillStyle = '#0b0a09';
