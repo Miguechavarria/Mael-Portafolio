@@ -17,6 +17,10 @@ const projects = defineCollection({
     credits: z.string().optional(),
     color: z.string().default('#1b1916'), // fondo del capítulo
     ink: z.string().default('#f3ecdf'), // texto del capítulo
+    accents: z.array(z.string()).optional(), // colores secundarios (formas y transiciones)
+    logo: z.string().optional(), // ruta en /public, blanco sobre transparente
+    quote: z.string().optional(), // frase del proyecto; *palabra* va en énfasis
+    motif: z.enum(['metaballs']).optional(), // fondo animado propio del proyecto
     media: z.object({ dir: z.string() }),
   }),
 });

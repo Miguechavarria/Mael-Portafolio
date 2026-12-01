@@ -44,7 +44,8 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
         const vertical = m.videos[0] ? m.videos[0].h > m.videos[0].w : m.sequence.type === 'sprite' && m.sequence.fh > m.sequence.fw;
         const word = p.data.title.replace(/ para .*/, '');
         return (
-          <article class:list={['chapter', { vertical }]} data-chapter={i} data-seq={loop ? undefined : JSON.stringify(m.sequence)} data-word={word} data-color={p.data.color} data-ink-color={p.data.ink} aria-labelledby={`c-${p.id}`}>
+          <article class:list={['chapter', { vertical }]} data-chapter={i} data-seq={loop ? undefined : JSON.stringify(m.sequence)} data-word={word} data-accents={JSON.stringify(p.data.accents ?? [p.data.ink])} data-color={p.data.color} data-ink-color={p.data.ink} aria-labelledby={`c-${p.id}`}>
+            {p.data.motif && <canvas class="chapter-motif" data-motif={p.data.motif} aria-hidden="true"></canvas>}
             <p class="chapter-title" aria-hidden="true"><span>{word} — {word} — </span><span>{word} — {word} — </span></p>
             <figure class="chapter-media" data-cursor={m.videos[0] ? 'Play' : 'Ver'}>
               {loop
@@ -52,7 +53,9 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
                 : <canvas class="screen" aria-hidden="true"></canvas>}
               <figcaption class="chapter-tc"><span class="rec" aria-hidden="true"></span><span data-tc>00:00:00:00</span></figcaption>
             </figure>
+            {p.data.quote && <p class="chapter-quote">{p.data.quote.split('*').map((t, k) => (k % 2 ? <em>{t}</em> : t))}</p>}
             <div class="chapter-meta">
+              {p.data.logo && <img class="chapter-logo" src={u(p.data.logo)} alt={`Logo de ${p.data.title}`} loading="lazy" decoding="async" />}
               <p class="chapter-num">Capítulo {String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}</p>
               <h2 id={`c-${p.id}`}>{p.data.title}</h2>
               <p>{p.data.summary}</p>
@@ -67,16 +70,8 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
           </article>
         );
       })}
-      <!-- Portal: color plano con las letras del siguiente proyecto caladas; la cámara entra por una letra (como el hero). -->
-      <svg class="portal" data-portal viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <mask id="portal-mask" maskUnits="userSpaceOnUse" x="-8000" y="-8000" width="17600" height="16900">
-            <rect x="-8000" y="-8000" width="17600" height="16900" fill="#fff" />
-            <text x="800" y="640" text-anchor="middle" textLength="1480" lengthAdjust="spacingAndGlyphs" class="portal-word"></text>
-          </mask>
-        </defs>
-        <rect x="-8000" y="-8000" width="17600" height="16900" class="portal-fill" mask="url(#portal-mask)" />
-      </svg>
+      <!-- Líquido entre capítulos: metaballs en semitono que se funden hasta cubrir y abren el siguiente proyecto. -->
+      <canvas class="liquid" data-liquid aria-hidden="true"></canvas>
     </div>
   </section>
 

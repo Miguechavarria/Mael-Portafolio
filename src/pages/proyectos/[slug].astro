@@ -17,8 +17,10 @@ const { Content } = await render(project);
   <article class="case">
     <header class="case-head" data-color={data.color} data-ink-color={data.ink}>
       <p class="eyebrow"><a href={u('/#trabajo')}>← Trabajo</a> · {data.year}</p>
+      {data.logo && <img class="case-logo" src={u(data.logo)} alt={`Logo de ${data.title}`} />}
       <h1 class="display">{data.title}</h1>
       <p class="lede">{data.summary}</p>
+      {data.quote && <p class="case-quote">{data.quote.split('*').map((t, k) => (k % 2 ? <em>{t}</em> : t))}</p>}
       <dl class="sheet">
         <div><dt>Mi rol</dt><dd>{data.role}</dd></div>
         <div><dt>Para</dt><dd>{data.client}</dd></div>

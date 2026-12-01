@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import './ink';
 import { initSequence } from './sequence';
+import { halftone } from './metaballs';
 
 // No se usa prefers-reduced-motion: Windows lo activa al apagar 'Efectos de animación' y dejaba
 // el sitio sin nada. Todo el movimiento va atado al scroll del usuario, no corre solo.
@@ -96,40 +97,41 @@ if (theatre) {
   chapters.forEach(paint);
   const big = fine && innerWidth >= 900; // desenfoques solo en escritorio (en móvil cuestan demasiado)
   const W = 0.55; // fracción final de cada capítulo dedicada a la transición
-  const KINDS = ['portal', 'dolly', 'pan', 'orbit'] as const;
+  const KINDS = ['liquid', 'dolly', 'pan', 'orbit'] as const;
 
-  // Contenido que corre solo: video en bucle o imágenes que se funden cada HOLD ms.
+  // Contenido que corre solo: video en bucle, imágenes que se funden cada HOLD ms y, si el proyecto lo pide, su fondo animado.
   const HOLD = 2600, t0 = performance.now();
+  const accents = (ch: HTMLElement): string[] => JSON.parse(ch.dataset.accents!);
   const shows = chapters.map((ch) => {
     const video = ch.querySelector('video');
     const tcEl = ch.querySelector<HTMLElement>('[data-tc]');
-    if (video) return { video, draw: () => { if (tcEl) { const f = Math.floor(video.currentTime * 24); tcEl.textContent = `00:00:${p2(Math.floor(f / 24))}:${p2(f % 24)}`; } } };
-    const seq = JSON.parse(ch.dataset.seq!);
-    const dur = seq.type === 'sprite' ? (seq.frames / 24) * 1000 : seq.frames.length * HOLD;
-    return { video: null, draw: initSequence(ch, () => ((performance.now() - t0) / dur) % 1) };
+    let content: () => void;
+    if (video) content = () => { if (tcEl) { const f = Math.floor(video.currentTime * 24); tcEl.textContent = `00:00:${p2(Math.floor(f / 24))}:${p2(f % 24)}`; } };
+    else {
+      const seq = JSON.parse(ch.dataset.seq!);
+      const dur = seq.type === 'sprite' ? (seq.frames / 24) * 1000 : seq.frames.length * HOLD;
+      content = initSequence(ch, () => ((performance.now() - t0) / dur) % 1);
+    }
+    // metaballs que orbitan despacio: se juntan, se funden, queda el puente y se vuelven a separar
+    const motif = ch.querySelector<HTMLCanvasElement>('[data-motif]');
+    const mb = motif && halftone(motif, accents(ch));
+    const drift = () => {
+      if (!mb) return;
+      const t = (performance.now() - t0) / 1000, m = Math.min(mb.w, mb.h);
+      mb.draw([0.17, 0.12, 0.1, 0.15, 0.08].map((r, i) => ({
+        x: mb.w * (0.5 + 0.4 * Math.sin(t * (0.16 + i * 0.04) + i * 2.1)),
+        y: mb.h * (0.5 + 0.36 * Math.cos(t * (0.13 + i * 0.035) + i * 1.3)),
+        r: m * r,
+      })));
+    };
+    return { video, draw: () => { content(); drift(); } };
   });
 
-  // Portal: se cala la palabra del capítulo entrante y el zoom entra por una de sus letras.
-  const portal = theatre.querySelector<SVGSVGElement>('[data-portal]')!;
-  const pWord = portal.querySelector('text')!;
-  let portalKey = '';
-  const setPortal = (inn: HTMLElement, out: HTMLElement) => {
-    const tall = innerHeight > innerWidth;
-    const key = `${inn.dataset.chapter}|${tall}|${root.classList.contains('dark')}`;
-    if (key === portalKey) return;
-    portalKey = key;
-    portal.setAttribute('viewBox', tall ? '0 0 900 1600' : '0 0 1600 900');
-    pWord.setAttribute('x', tall ? '450' : '800');
-    pWord.setAttribute('y', tall ? '1000' : '640');
-    pWord.setAttribute('textLength', tall ? '840' : '1480');
-    portal.classList.toggle('tall', tall);
-    pWord.textContent = inn.dataset.word!.toUpperCase();
-    portal.style.setProperty('--pf', getComputedStyle(out).backgroundColor);
-    portal.style.transform = '';
-    portal.style.transformOrigin = holeOrigin(portal, pWord);
-  };
-  addEventListener('resize', () => (portalKey = ''));
-  new MutationObserver(() => (portalKey = '')).observe(root, { attributes: true, attributeFilter: ['class'] });
+  // Líquido: metaballs con los colores del proyecto que entra brotan en varios puntos, se funden y cubren la pantalla;
+  // el centro de las formas ya es el fondo del capítulo nuevo, así que al desvanecerse queda él.
+  const liquidEl = theatre.querySelector<HTMLCanvasElement>('[data-liquid]')!;
+  const liquid = halftone(liquidEl, ['#fff']);
+  const SEEDS = [[0.14, 0.22, 1], [0.82, 0.16, 0.8], [0.52, 0.56, 1.25], [0.2, 0.86, 0.9], [0.86, 0.8, 1], [0.56, 0.08, 0.7], [0.04, 0.52, 0.8]];
 
   const reset = (ch: HTMLElement) => {
     const s = ch.style;
@@ -144,16 +146,16 @@ if (theatre) {
 
   const scene = (kind: (typeof KINDS)[number], q: number, out: HTMLElement, inn: HTMLElement) => {
     switch (kind) {
-      case 'portal': { // como el hero: el capítulo se disuelve en un plano de color con la palabra calada y la cámara la atraviesa
-        setPortal(inn, out);
-        const a = clamp(q / 0.3), z = ease(clamp((q - 0.3) / 0.7));
-        out.style.zIndex = '6';
-        out.style.opacity = String(1 - a);
-        out.style.transform = `scale(${1 + a * 0.06})`;
-        portal.style.visibility = 'visible';
-        portal.style.opacity = String(Math.min(a * 2, 1 - clamp((q - 0.93) / 0.07)));
-        portal.style.transform = `scale(${1 + z * z * 90})`;
-        inn.style.transform = `scale(${1.18 - z * 0.18})`;
+      case 'liquid': {
+        const g = ease(clamp(q / 0.82)), m = Math.min(liquid.w, liquid.h);
+        liquidEl.style.visibility = 'visible';
+        liquidEl.style.opacity = String(1 - clamp((q - 0.84) / 0.16));
+        liquid.draw(SEEDS.map(([x, y, k]) => ({
+          x: liquid.w * (x + (0.5 - x) * g * 0.3), y: liquid.h * (y + (0.5 - y) * g * 0.3), r: m * k * (0.012 + g * g * 0.95),
+        })), getComputedStyle(inn).backgroundColor, accents(inn));
+        out.style.zIndex = '5';
+        if (q > 0.84) out.style.visibility = 'hidden';
+        inn.style.transform = `scale(${1.08 - ease(clamp((q - 0.8) / 0.2)) * 0.08})`;
         break;
       }
       case 'dolly': { // la cámara empuja hacia la pantalla del proyecto hasta atravesarla
@@ -191,7 +193,7 @@ if (theatre) {
     const cur = Math.floor(P);
     const q = cur < n - 1 ? clamp((P - cur - (1 - W)) / W) : 0;
     const kind = KINDS[cur % KINDS.length];
-    portal.style.visibility = 'hidden';
+    liquidEl.style.visibility = 'hidden';
     chapters.forEach((ch, i) => {
       reset(ch);
       ch.style.visibility = i === cur || (q > 0 && i === cur + 1) ? 'visible' : 'hidden';

@@ -7,8 +7,12 @@ client: Proyecto colectivo con SADUCOR, GALI y PIIPELAB
 role: Diseño interactivo, en equipo
 tools: [Blender, Resolume Arena, Arduino]
 summary: "Un espacio transformado en recorrido interactivo de tres módulos para generar conciencia ambiental."
-color: "#0e3b2c"
-ink: "#c9f26b"
+color: "#050505"
+ink: "#e5fda8"
+accents: ["#2dd4da", "#a6de0b", "#a5fafc", "#e5fda8"]
+logo: /media/ecoxfera/logo.png
+quote: "Un puente entre lo *natural* y lo *tecnológico*"
+motif: metaballs
 media: { dir: ecoxfera }
 ---
 ## Reto
