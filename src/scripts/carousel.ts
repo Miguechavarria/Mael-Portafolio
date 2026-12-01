@@ -3,7 +3,7 @@ import {
   TextureLoader, SRGBColorSpace, BackSide, RepeatWrapping, Raycaster, Vector2, Fog, Color,
 } from 'three';
 
-type Card = { id: string; title: string; role: string; year: number; cover: { src: string; w: number; h: number } };
+type Card = { id: string; href: string; title: string; role: string; year: number; cover: { src: string; w: number; h: number } };
 
 // Galería curva: las portadas viven en la cara interna de un cilindro y la cámara está en el centro.
 // El scroll de la sección gira el anillo; hover = cursor "Ver", clic = abre el caso.
@@ -65,7 +65,7 @@ export function initCarousel(host: HTMLElement, section: HTMLElement, progress: 
     tx = ptr.x; ty = ptr.y;
   });
   host.addEventListener('pointerleave', () => { ptr.set(2, 2); tx = ty = 0; });
-  host.addEventListener('click', () => { if (hover >= 0) location.href = `/proyectos/${cards[hover].id}/`; });
+  host.addEventListener('click', () => { if (hover >= 0) location.href = cards[hover].href; });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); }).observe(section);
 
   function frame() {

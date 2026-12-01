@@ -65,7 +65,7 @@ p { margin: 0; text-wrap: pretty; }
 .brand { font: 900 1.35rem/1 var(--display); font-stretch: 62%; letter-spacing: 0.01em; text-decoration: none; }
 /* Logo de la cara como máscara: toma el color de la barra (--bar-ink) en cada escena. */
 .brand { display: block; }
-.logo { display: block; width: 2.9rem; height: 2.9rem; background: currentColor; mask: url(/logo-mael.png) center / contain no-repeat; transition: transform 0.3s var(--ease); }
+.logo { display: block; width: 2.9rem; height: 2.9rem; background: currentColor; mask: url(../assets/logo-mael.png) center / contain no-repeat; transition: transform 0.3s var(--ease); }
 .brand:hover .logo { transform: rotate(-8deg) scale(1.06); }
 .bar nav { display: flex; gap: 1.4rem; margin-left: auto; }
 .bar nav a { font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; padding: 0.5rem 0; }

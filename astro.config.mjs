@@ -2,8 +2,9 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // shortcut: dominio provisional; cambiarlo al publicar (canonical y og:image dependen de él).
-  site: 'https://mael.pages.dev',
+  // GitHub Pages del repo Miguechavarria/Mael-Portafolio (sirve en una subruta).
+  site: 'https://miguechavarria.github.io',
+  base: '/Mael-Portafolio/',
   build: { inlineStylesheets: 'never' }, // CSP sin 'unsafe-inline'
   vite: { build: { assetsInlineLimit: 0 } },
 });

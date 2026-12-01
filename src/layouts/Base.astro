@@ -3,12 +3,13 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/inter-tight';
 import 'lenis/dist/lenis.css';
 import '../styles/global.css';
+import { u } from '../lib/media';
 
 interface Props { title?: string; description?: string; image?: string }
 const {
   title = 'Mael — Miguel Echavarría · Diseñador interactivo y editor de video',
   description = 'Portafolio de Miguel Echavarría (Mael): diseño interactivo, edición de video, motion graphics e identidad visual. Medellín / Boston.',
-  image = '/media/hero-reel.webp',
+  image = u('/media/hero-reel.webp'),
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 ---
@@ -17,11 +18,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline src="/theme.js"></script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <script is:inline src={u('/theme.js')}></script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/logo-mael.png" type="image/png" />
+    <link rel="icon" href={u('/logo-mael.png')} type="image/png" />
     <meta name="theme-color" content="#d7262e" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -32,11 +34,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
     <header class="bar">
-      <a class="brand" href="/" aria-label="Mael, inicio" data-cursor="Inicio"><span class="logo" aria-hidden="true"></span></a>
+      <a class="brand" href={u('/')} aria-label="Mael, inicio" data-cursor="Inicio"><span class="logo" aria-hidden="true"></span></a>
       <nav aria-label="Principal">
-        <a href="/#trabajo">Trabajo</a>
-        <a href="/#archivo">Archivo</a>
-        <a href="/#contacto">Contacto</a>
+        <a href={u('/#trabajo')}>Trabajo</a>
+        <a href={u('/#archivo')}>Archivo</a>
+        <a href={u('/#contacto')}>Contacto</a>
       </nav>
       <span class="tc" aria-hidden="true" data-page-tc>00:00:00:00</span>
       <button class="ink" type="button" data-ink aria-pressed="false" aria-label="Activar modo oscuro">

@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Player from '../../components/Player.astro';
-import { mediaFor } from '../../lib/media';
+import { mediaFor, u } from '../../lib/media';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -16,7 +16,7 @@ const { Content } = await render(project);
 <Base title={`${data.title} — Mael`} description={data.summary} image={m.cover.src}>
   <article class="case">
     <header class="case-head" data-color={data.color} data-ink-color={data.ink}>
-      <p class="eyebrow"><a href="/#trabajo">← Trabajo</a> · {data.year}</p>
+      <p class="eyebrow"><a href={u('/#trabajo')}>← Trabajo</a> · {data.year}</p>
       <h1 class="display">{data.title}</h1>
       <p class="lede">{data.summary}</p>
       <dl class="sheet">
@@ -41,7 +41,7 @@ const { Content } = await render(project);
     <ul class="case-gallery">
       {m.gallery.map((g, i) => <li><img src={g.src} width={g.w} height={g.h} alt={`${data.title}: imagen ${i + 1}`} loading="lazy" decoding="async" /></li>)}
     </ul>
-    <a class="next" href={`/proyectos/${next.id}/`} data-cursor="Siguiente"><span>Siguiente proyecto</span><strong class="display">{next.data.title} →</strong></a>
+    <a class="next" href={u(`/proyectos/${next.id}/`)} data-cursor="Siguiente"><span>Siguiente proyecto</span><strong class="display">{next.data.title} →</strong></a>
   </article>
   <Player />
 </Base>

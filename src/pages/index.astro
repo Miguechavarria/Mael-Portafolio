@@ -2,18 +2,18 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Player from '../components/Player.astro';
-import { mediaFor } from '../lib/media';
+import { mediaFor, u } from '../lib/media';
 
 const MAIL = 'mael.descontact@gmail.com';
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter((p) => p.data.featured);
-const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role, year: p.data.year, cover: mediaFor(p.id).cover }));
+const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role, year: p.data.year, cover: mediaFor(p.id).cover, href: u(`/proyectos/${p.id}/`) }));
 ---
 <Base>
   <!-- Hero: MAEL gigante con el reel dentro de las letras; el scroll atraviesa la letra hasta llenar la pantalla. -->
   <section class="hero" data-hero aria-labelledby="hero-t">
     <div class="hero-stage">
-      <video class="hero-video" src="/media/hero-reel.mp4" poster="/media/hero-reel.webp" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+      <video class="hero-video" src={u('/media/hero-reel.mp4')} poster={u('/media/hero-reel.webp')} muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
       <svg class="hero-mask" data-hero-mask viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <mask id="mael-mask" maskUnits="userSpaceOnUse" x="-8000" y="-8000" width="17600" height="16900">
@@ -55,7 +55,7 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
               <p class="chapter-role"><span>Mi rol</span> {p.data.role} · {p.data.year}</p>
             </div>
             <div class="chapter-actions">
-              <a class="btn" href={`/proyectos/${p.id}/`} data-cursor="Ver">Ver el caso</a>
+              <a class="btn" href={u(`/proyectos/${p.id}/`)} data-cursor="Ver">Ver el caso</a>
               {m.videos[0] && (
                 <button class="btn ghost" type="button" data-play={m.videos[0].src} data-poster={m.videos[0].poster} data-title={p.data.title} data-cursor="Play">▶ Video con sonido</button>
               )}
@@ -74,7 +74,7 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
       <p class="archive-label" data-carousel-label aria-hidden="true"></p>
       <ul class="archive-list">
         {cards.map((c) => (
-          <li><a href={`/proyectos/${c.id}/`} data-cursor="Ver">
+          <li><a href={u(`/proyectos/${c.id}/`)} data-cursor="Ver">
             <img src={c.cover.src} width={c.cover.w} height={c.cover.h} alt="" loading="lazy" decoding="async" />
             <strong>{c.title}</strong><span>{c.role} · {c.year}</span>
           </a></li>
@@ -102,14 +102,7 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
       <button class="btn" type="button" data-copy={MAIL}>Copiar correo</button>
       <a class="btn ghost" href="https://www.behance.net/code-mael" rel="noopener noreferrer" target="_blank">Behance ↗</a>
     </div>
-    <form class="form" data-contact data-mail={MAIL} novalidate>
-      <label>Nombre <input name="name" required minlength="2" maxlength="80" autocomplete="name" /></label>
-      <label>Correo <input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
-      <label class="wide">Mensaje <textarea name="message" required minlength="10" maxlength="4000" rows="5"></textarea></label>
-      <label class="hp" aria-hidden="true">Sitio web <input name="website" tabindex="-1" autocomplete="off" /></label>
-      <button class="btn" type="submit">Enviar</button>
-      <p class="status" data-status role="status" aria-live="polite"></p>
-    </form>
+    <!-- shortcut: sin formulario porque GitHub Pages no ejecuta functions/api/contact.js; reactivarlo al pasar a Cloudflare Pages. -->
   </section>
   <Player />
 </Base>
