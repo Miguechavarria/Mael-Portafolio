@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Player from '../../components/Player.astro';
+import { mediaFor } from '../../lib/media';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({ params: { slug: p.id }, props: { project: p, next: all[(i + 1) % all.length] } }));
+}
+const { project, next } = Astro.props;
+const { data } = project;
+const m = mediaFor(project.id);
+const { Content } = await render(project);
+---
+<Base title={`${data.title} — Mael`} description={data.summary} image={m.cover.src}>
+  <article class="case">
+    <header class="case-head">
+      <p class="eyebrow"><a href="/#trabajo">← Trabajo</a> · {data.year}</p>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.summary}</p>
+      <dl class="sheet">
+        <div><dt>Mi rol</dt><dd>{data.role}</dd></div>
+        <div><dt>Para</dt><dd>{data.client}</dd></div>
+        <div><dt>Herramientas</dt><dd>{data.tools.join(' · ')}</dd></div>
+      </dl>
+    </header>
+    <img class="case-cover" src={m.cover.src} width={m.cover.w} height={m.cover.h} alt={`${data.title}: portada`} fetchpriority="high" />
+    <div class="case-body"><Content /></div>
+    {data.credits && <p class="credits">{data.credits}</p>}
+    {m.videos.length > 0 && (
+      <ul class="case-videos">
+        {m.videos.map((v, i) => (
+          <li><button type="button" class="vthumb" data-play={v.src} data-poster={v.poster} data-title={`${data.title} · video ${i + 1}`}>
+            <img src={v.poster} width={v.w} height={v.h} alt={`${data.title}: video ${i + 1}`} loading="lazy" decoding="async" />
+            <span>▶ {Math.floor(v.dur / 60)}:{String(v.dur % 60).padStart(2, '0')}</span>
+          </button></li>
+        ))}
+      </ul>
+    )}
+    <ul class="case-gallery">
+      {m.gallery.map((g, i) => <li><img src={g.src} width={g.w} height={g.h} alt={`${data.title}: imagen ${i + 1}`} loading="lazy" decoding="async" /></li>)}
+    </ul>
+    <a class="next" href={`/proyectos/${next.id}/`}><span class="eyebrow">Siguiente</span>{next.data.title} →</a>
+  </article>
+  <Player />
+</Base>

@@ -1,0 +1,53 @@
+{
+ "gallery": [
+  {
+   "src": "/media/flyers/g01.webp",
+   "w": 800,
+   "h": 988
+  },
+  {
+   "src": "/media/flyers/g02.webp",
+   "w": 1080,
+   "h": 1920
+  },
+  {
+   "src": "/media/flyers/g03.webp",
+   "w": 1600,
+   "h": 1988
+  },
+  {
+   "src": "/media/flyers/g04.webp",
+   "w": 1600,
+   "h": 1974
+  },
+  {
+   "src": "/media/flyers/g05.webp",
+   "w": 1587,
+   "h": 2246
+  },
+  {
+   "src": "/media/flyers/g06.webp",
+   "w": 1587,
+   "h": 2246
+  }
+ ],
+ "videos": [],
+ "sequence": {
+  "type": "images",
+  "frames": [
+   "/media/flyers/g01.webp",
+   "/media/flyers/g02.webp",
+   "/media/flyers/g03.webp",
+   "/media/flyers/g04.webp",
+   "/media/flyers/g05.webp",
+   "/media/flyers/g06.webp"
+  ],
+  "w": 800,
+  "h": 988
+ },
+ "cover": {
+  "src": "/media/flyers/g01.webp",
+  "w": 800,
+  "h": 988
+ }
+}

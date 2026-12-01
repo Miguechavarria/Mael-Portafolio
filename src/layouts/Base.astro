@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/inter-tight';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; image?: string }
+const {
+  title = 'Mael — Miguel Echavarría · Diseñador interactivo y editor de video',
+  description = 'Portafolio de Miguel Echavarría (Mael): diseño interactivo, edición de video, motion graphics e identidad visual. Medellín / Boston.',
+  image = '/media/strip.webp',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, canonical)} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="bar">
+      <a class="brand" href="/" aria-label="Mael, inicio"><span class="dot" aria-hidden="true"></span>Mael</a>
+      <nav aria-label="Principal">
+        <a href="/#trabajo">Trabajo</a>
+        <a href="/#sobre-mi">Sobre mí</a>
+        <a href="/#contacto">Contacto</a>
+      </nav>
+      <span class="tc" aria-hidden="true" data-page-tc>00:00:00:00</span>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <span>© {new Date().getFullYear()} Miguel Echavarría · Mael</span>
+      <a href="https://www.behance.net/code-mael" rel="noopener noreferrer" target="_blank">Behance ↗</a>
+    </footer>
+    <script>
+      import '../scripts/page.ts';
+    </script>
+  </body>
+</html>

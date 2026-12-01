@@ -1,0 +1,47 @@
+{
+ "gallery": [
+  {
+   "src": "/media/yogurt/g01.webp",
+   "w": 1226,
+   "h": 690
+  },
+  {
+   "src": "/media/yogurt/g02.webp",
+   "w": 277,
+   "h": 722
+  },
+  {
+   "src": "/media/yogurt/g03.webp",
+   "w": 1224,
+   "h": 690
+  },
+  {
+   "src": "/media/yogurt/g04.webp",
+   "w": 1222,
+   "h": 688
+  },
+  {
+   "src": "/media/yogurt/g05.webp",
+   "w": 1226,
+   "h": 686
+  }
+ ],
+ "videos": [],
+ "sequence": {
+  "type": "images",
+  "frames": [
+   "/media/yogurt/g01.webp",
+   "/media/yogurt/g02.webp",
+   "/media/yogurt/g03.webp",
+   "/media/yogurt/g04.webp",
+   "/media/yogurt/g05.webp"
+  ],
+  "w": 1226,
+  "h": 690
+ },
+ "cover": {
+  "src": "/media/yogurt/g01.webp",
+  "w": 1226,
+  "h": 690
+ }
+}

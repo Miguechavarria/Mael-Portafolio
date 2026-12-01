@@ -1,0 +1,87 @@
+{
+ "gallery": [
+  {
+   "src": "/media/ecoxfera/g01.webp",
+   "w": 1600,
+   "h": 2134
+  },
+  {
+   "src": "/media/ecoxfera/g02.webp",
+   "w": 1600,
+   "h": 710
+  },
+  {
+   "src": "/media/ecoxfera/g03.webp",
+   "w": 709,
+   "h": 1600
+  }
+ ],
+ "videos": [
+  {
+   "src": "/media/ecoxfera/v01.mp4",
+   "poster": "/media/ecoxfera/v01.webp",
+   "w": 960,
+   "h": 540,
+   "dur": 11
+  },
+  {
+   "src": "/media/ecoxfera/v02.mp4",
+   "poster": "/media/ecoxfera/v02.webp",
+   "w": 960,
+   "h": 540,
+   "dur": 6
+  },
+  {
+   "src": "/media/ecoxfera/v03.mp4",
+   "poster": "/media/ecoxfera/v03.webp",
+   "w": 960,
+   "h": 540,
+   "dur": 9
+  },
+  {
+   "src": "/media/ecoxfera/v04.mp4",
+   "poster": "/media/ecoxfera/v04.webp",
+   "w": 960,
+   "h": 540,
+   "dur": 6
+  },
+  {
+   "src": "/media/ecoxfera/v05.mp4",
+   "poster": "/media/ecoxfera/v05.webp",
+   "w": 540,
+   "h": 970,
+   "dur": 14
+  },
+  {
+   "src": "/media/ecoxfera/v06.mp4",
+   "poster": "/media/ecoxfera/v06.webp",
+   "w": 540,
+   "h": 954,
+   "dur": 5
+  }
+ ],
+ "sequence": {
+  "type": "sprite",
+  "frames": 72,
+  "fw": 360,
+  "fh": 202,
+  "cols": 8,
+  "rows": 3,
+  "sheets": [
+   "/media/ecoxfera/seq-1.webp",
+   "/media/ecoxfera/seq-2.webp",
+   "/media/ecoxfera/seq-3.webp"
+  ],
+  "lo": {
+   "src": "/media/ecoxfera/seq-lo.webp",
+   "fw": 96,
+   "fh": 54,
+   "cols": 12
+  }
+ },
+ "cover": {
+  "src": "/media/ecoxfera/g01.webp",
+  "w": 1600,
+  "h": 2134
+ }
+}

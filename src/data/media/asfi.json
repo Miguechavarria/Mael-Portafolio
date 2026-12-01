@@ -1,0 +1,41 @@
+{
+ "gallery": [
+  {
+   "src": "/media/asfi/g01.webp",
+   "w": 1587,
+   "h": 2246
+  },
+  {
+   "src": "/media/asfi/g02.webp",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "src": "/media/asfi/g03.webp",
+   "w": 720,
+   "h": 406
+  },
+  {
+   "src": "/media/asfi/g04.webp",
+   "w": 1600,
+   "h": 900
+  }
+ ],
+ "videos": [],
+ "sequence": {
+  "type": "images",
+  "frames": [
+   "/media/asfi/g01.webp",
+   "/media/asfi/g02.webp",
+   "/media/asfi/g03.webp",
+   "/media/asfi/g04.webp"
+  ],
+  "w": 1587,
+  "h": 2246
+ },
+ "cover": {
+  "src": "/media/asfi/g01.webp",
+  "w": 1587,
+  "h": 2246
+ }
+}

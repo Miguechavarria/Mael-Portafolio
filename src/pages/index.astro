@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Reel from '../components/Reel.astro';
+import Card from '../components/Card.astro';
+import Player from '../components/Player.astro';
+
+const MAIL = 'mael.descontact@gmail.com';
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.featured);
+const archive = all.filter((p) => !p.data.featured);
+---
+<Base>
+  <section class="hero" data-hero>
+    <div class="hero-stage">
+      <div class="hero-strip" data-strip data-atlas="/media/strip.webp" aria-hidden="true">
+        <div class="strip-fallback"></div>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Portafolio 2026 · Medellín → Boston</p>
+        <h1>Mael</h1>
+        <p class="hero-role">Miguel Echavarría. Diseñador interactivo, editor de video y motion designer.</p>
+        <p class="hero-sub">Edito piezas para redes, diseño identidades y construyo instalaciones con proyección y Arduino.</p>
+        <div class="actions">
+          <a class="btn" href="#trabajo">Ver trabajo</a>
+          <a class="btn ghost" href="#contacto">Escribirme</a>
+        </div>
+      </div>
+      <p class="hero-hint" aria-hidden="true">Desliza · la película avanza contigo</p>
+    </div>
+  </section>
+
+  <div id="trabajo" class="anchor"></div>
+  {featured.map((p, i) => <Reel project={p} index={i} />)}
+
+  <section class="archive" aria-labelledby="archivo">
+    <h2 id="archivo">Más proyectos</h2>
+    <ul class="cards">{archive.map((p) => <Card project={p} />)}</ul>
+  </section>
+
+  <section class="about" id="sobre-mi" aria-labelledby="sobre-mi-t">
+    <h2 id="sobre-mi-t">Sobre mí</h2>
+    <div class="about-body">
+      <p class="lede">Soy Miguel Echavarría, Mael. Estudié Diseño Interactivo y trabajo donde se cruzan la edición, el motion y el espacio físico.</p>
+      <p>En mi práctica audiovisual en UNIMINUTO edité los videos de redes de la universidad y propuse el rebranding de su centro de producción audiovisual. Antes construí instalaciones con proyección, sensores y Arduino, como ECOXFERA y ASFI.</p>
+      <p>Hoy vivo en Boston y busco un equipo donde editar, animar y diseñar experiencias. Hablo español (nativo) e inglés (B2).</p>
+      <ul class="tags" aria-label="Herramientas">
+        <li>Premiere Pro</li><li>After Effects</li><li>Illustrator</li><li>Photoshop</li><li>Blender</li><li>Resolume Arena</li><li>Arduino</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact" id="contacto" aria-labelledby="contacto-t">
+    <p class="eyebrow">Fin del rollo</p>
+    <h2 id="contacto-t">¿Hacemos algo juntos?</h2>
+    <a class="mail" href={`mailto:${MAIL}`}>{MAIL}</a>
+    <div class="actions">
+      <button class="btn" type="button" data-copy={MAIL}>Copiar correo</button>
+      <a class="btn ghost" href="https://www.behance.net/code-mael" rel="noopener noreferrer" target="_blank">Behance ↗</a>
+    </div>
+    <form class="form" data-contact data-mail={MAIL} novalidate>
+      <label>Nombre <input name="name" required minlength="2" maxlength="80" autocomplete="name" /></label>
+      <label>Correo <input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+      <label class="wide">Mensaje <textarea name="message" required minlength="10" maxlength="4000" rows="5"></textarea></label>
+      <label class="hp" aria-hidden="true">Sitio web <input name="website" tabindex="-1" autocomplete="off" /></label>
+      <button class="btn" type="submit">Enviar</button>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <Player />
+</Base>

@@ -1,0 +1,113 @@
+{
+ "gallery": [
+  {
+   "src": "/media/cervantes/g01.webp",
+   "w": 1422,
+   "h": 802
+  },
+  {
+   "src": "/media/cervantes/g02.webp",
+   "w": 1422,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g03.webp",
+   "w": 1423,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g04.webp",
+   "w": 1424,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g05.webp",
+   "w": 1421,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g06.webp",
+   "w": 1421,
+   "h": 798
+  },
+  {
+   "src": "/media/cervantes/g07.webp",
+   "w": 1423,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g08.webp",
+   "w": 1425,
+   "h": 804
+  },
+  {
+   "src": "/media/cervantes/g09.webp",
+   "w": 1422,
+   "h": 796
+  },
+  {
+   "src": "/media/cervantes/g10.webp",
+   "w": 1425,
+   "h": 798
+  },
+  {
+   "src": "/media/cervantes/g11.webp",
+   "w": 1422,
+   "h": 802
+  },
+  {
+   "src": "/media/cervantes/g12.webp",
+   "w": 1422,
+   "h": 796
+  },
+  {
+   "src": "/media/cervantes/g13.webp",
+   "w": 1423,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g14.webp",
+   "w": 1425,
+   "h": 800
+  },
+  {
+   "src": "/media/cervantes/g15.webp",
+   "w": 1421,
+   "h": 798
+  },
+  {
+   "src": "/media/cervantes/g16.webp",
+   "w": 1424,
+   "h": 802
+  }
+ ],
+ "videos": [],
+ "sequence": {
+  "type": "images",
+  "frames": [
+   "/media/cervantes/g01.webp",
+   "/media/cervantes/g02.webp",
+   "/media/cervantes/g03.webp",
+   "/media/cervantes/g04.webp",
+   "/media/cervantes/g05.webp",
+   "/media/cervantes/g06.webp",
+   "/media/cervantes/g07.webp",
+   "/media/cervantes/g08.webp",
+   "/media/cervantes/g09.webp",
+   "/media/cervantes/g10.webp",
+   "/media/cervantes/g11.webp",
+   "/media/cervantes/g12.webp",
+   "/media/cervantes/g13.webp",
+   "/media/cervantes/g14.webp",
+   "/media/cervantes/g15.webp",
+   "/media/cervantes/g16.webp"
+  ],
+  "w": 1422,
+  "h": 802
+ },
+ "cover": {
+  "src": "/media/cervantes/g01.webp",
+  "w": 1422,
+  "h": 802
+ }
+}
