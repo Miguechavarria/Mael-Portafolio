@@ -6,6 +6,8 @@ client: Clientes ficticios
 role: Diseño gráfico
 tools: [Illustrator, Photoshop]
 summary: "Piezas de comunicación, entre ellas un póster para un evento de arte sonoro con simbología rúnica."
+color: "#120f14"
+ink: "#e94a3f"
 media: { dir: flyers }
 ---
 ## Reto

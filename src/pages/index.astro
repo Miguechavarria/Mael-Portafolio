@@ -1,45 +1,90 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Reel from '../components/Reel.astro';
-import Card from '../components/Card.astro';
 import Player from '../components/Player.astro';
+import { mediaFor } from '../lib/media';
 
 const MAIL = 'mael.descontact@gmail.com';
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter((p) => p.data.featured);
-const archive = all.filter((p) => !p.data.featured);
+const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role, year: p.data.year, cover: mediaFor(p.id).cover }));
 ---
 <Base>
-  <section class="hero" data-hero>
+  <!-- Hero: MAEL gigante con el reel dentro de las letras; el scroll atraviesa la letra hasta llenar la pantalla. -->
+  <section class="hero" data-hero aria-labelledby="hero-t">
     <div class="hero-stage">
-      <div class="hero-strip" data-strip data-atlas="/media/strip.webp" aria-hidden="true">
-        <div class="strip-fallback"></div>
+      <video class="hero-video" src="/media/hero-reel.mp4" poster="/media/hero-reel.webp" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+      <svg class="hero-mask" data-hero-mask viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <mask id="mael-mask" maskUnits="userSpaceOnUse" x="-8000" y="-8000" width="17600" height="16900">
+            <rect x="-8000" y="-8000" width="17600" height="16900" fill="#fff" />
+            <text x="800" y="700" text-anchor="middle" textLength="1480" lengthAdjust="spacingAndGlyphs" class="hero-word w-wide">MAEL</text>
+            <text x="450" y="790" text-anchor="middle" textLength="820" lengthAdjust="spacingAndGlyphs" class="hero-word w-tall">MA</text>
+            <text x="450" y="1400" text-anchor="middle" textLength="820" lengthAdjust="spacingAndGlyphs" class="hero-word w-tall">EL</text>
+          </mask>
+        </defs>
+        <rect x="-8000" y="-8000" width="17600" height="16900" class="hero-fill" mask="url(#mael-mask)" />
+      </svg>
+      <div class="hero-copy" data-hero-copy>
+        <h1 id="hero-t" class="sr-only">Mael — Miguel Echavarría, diseñador interactivo, editor de video y motion designer</h1>
+        <p class="hero-kicker">Portafolio <span>2026</span></p>
+        <p class="hero-role">Miguel Echavarría — diseñador interactivo,<br />editor de video y motion designer.</p>
+        <p class="hero-place">Medellín → Boston</p>
+        <p class="hero-scroll" aria-hidden="true">Baja para entrar ↓</p>
       </div>
-      <div class="hero-copy">
-        <p class="eyebrow">Portafolio 2026 · Medellín → Boston</p>
-        <h1>Mael</h1>
-        <p class="hero-role">Miguel Echavarría. Diseñador interactivo, editor de video y motion designer.</p>
-        <p class="hero-sub">Edito piezas para redes, diseño identidades y construyo instalaciones con proyección y Arduino.</p>
-        <div class="actions">
-          <a class="btn" href="#trabajo">Ver trabajo</a>
-          <a class="btn ghost" href="#contacto">Escribirme</a>
-        </div>
-      </div>
-      <p class="hero-hint" aria-hidden="true">Desliza · la película avanza contigo</p>
     </div>
   </section>
 
-  <div id="trabajo" class="anchor"></div>
-  {featured.map((p, i) => <Reel project={p} index={i} />)}
+  <!-- Teatro: un escenario fijo; cada proyecto destacado es un capítulo de color que entra como tinta. -->
+  <section class="theatre" id="trabajo" data-theatre aria-label="Trabajo seleccionado" data-count={featured.length}>
+    <div class="theatre-stage">
+      {featured.map((p, i) => {
+        const m = mediaFor(p.id);
+        const vertical = m.sequence.type === 'sprite' && m.sequence.fh > m.sequence.fw;
+        return (
+          <article class:list={['chapter', { vertical }]} data-chapter={i} data-seq={JSON.stringify(m.sequence)} data-color={p.data.color} data-ink-color={p.data.ink} aria-labelledby={`c-${p.id}`}>
+            <p class="chapter-title" aria-hidden="true" data-title>{p.data.title.replace(/ para .*/, '')}</p>
+            <figure class="chapter-media" data-cursor={m.videos[0] ? 'Play' : 'Ver'}>
+              <canvas aria-hidden="true"></canvas>
+              <figcaption class="chapter-tc"><span class="rec" aria-hidden="true"></span><span data-tc>00:00:00:00</span></figcaption>
+            </figure>
+            <div class="chapter-meta">
+              <p class="chapter-num">Capítulo {String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}</p>
+              <h2 id={`c-${p.id}`}>{p.data.title}</h2>
+              <p>{p.data.summary}</p>
+              <p class="chapter-role"><span>Mi rol</span> {p.data.role} · {p.data.year}</p>
+            </div>
+            <div class="chapter-actions">
+              <a class="btn" href={`/proyectos/${p.id}/`} data-cursor="Ver">Ver el caso</a>
+              {m.videos[0] && (
+                <button class="btn ghost" type="button" data-play={m.videos[0].src} data-poster={m.videos[0].poster} data-title={p.data.title} data-cursor="Play">▶ Video con sonido</button>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
 
-  <section class="archive" aria-labelledby="archivo">
-    <h2 id="archivo">Más proyectos</h2>
-    <ul class="cards">{archive.map((p) => <Card project={p} />)}</ul>
+  <!-- Archivo: carrusel 3D curvo que gira con el scroll (escritorio); lista horizontal en móvil. -->
+  <section class="archive" id="archivo" data-archive aria-labelledby="archivo-t">
+    <div class="archive-stage">
+      <h2 id="archivo-t" class="archive-title">Archivo</h2>
+      <div class="archive-3d" data-carousel={JSON.stringify(cards)} aria-hidden="true"></div>
+      <p class="archive-label" data-carousel-label aria-hidden="true"></p>
+      <ul class="archive-list">
+        {cards.map((c) => (
+          <li><a href={`/proyectos/${c.id}/`} data-cursor="Ver">
+            <img src={c.cover.src} width={c.cover.w} height={c.cover.h} alt="" loading="lazy" decoding="async" />
+            <strong>{c.title}</strong><span>{c.role} · {c.year}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <section class="about" id="sobre-mi" aria-labelledby="sobre-mi-t">
-    <h2 id="sobre-mi-t">Sobre mí</h2>
+    <h2 id="sobre-mi-t" class="display">Sobre mí</h2>
     <div class="about-body">
       <p class="lede">Soy Miguel Echavarría, Mael. Estudié Diseño Interactivo y trabajo donde se cruzan la edición, el motion y el espacio físico.</p>
       <p>En mi práctica audiovisual en UNIMINUTO edité los videos de redes de la universidad y propuse el rebranding de su centro de producción audiovisual. Antes construí instalaciones con proyección, sensores y Arduino, como ECOXFERA y ASFI.</p>
@@ -51,9 +96,8 @@ const archive = all.filter((p) => !p.data.featured);
   </section>
 
   <section class="contact" id="contacto" aria-labelledby="contacto-t">
-    <p class="eyebrow">Fin del rollo</p>
-    <h2 id="contacto-t">¿Hacemos algo juntos?</h2>
-    <a class="mail" href={`mailto:${MAIL}`}>{MAIL}</a>
+    <h2 id="contacto-t" class="display">¿Hacemos<br />algo juntos?</h2>
+    <a class="mail" href={`mailto:${MAIL}`} data-cursor="Escribir">{MAIL}</a>
     <div class="actions">
       <button class="btn" type="button" data-copy={MAIL}>Copiar correo</button>
       <a class="btn ghost" href="https://www.behance.net/code-mael" rel="noopener noreferrer" target="_blank">Behance ↗</a>

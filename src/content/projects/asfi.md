@@ -6,6 +6,8 @@ client: Proyecto académico
 role: Diseño, modelado 3D y electrónica
 tools: [Blender, Arduino]
 summary: "Un armonógrafo robótico: una pinza dibuja patrones de movimiento armónico y la luz cambia su velocidad."
+color: "#2a2320"
+ink: "#f3ecdf"
 media: { dir: asfi }
 ---
 ## Reto

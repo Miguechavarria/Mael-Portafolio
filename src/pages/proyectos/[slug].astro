@@ -15,9 +15,9 @@ const { Content } = await render(project);
 ---
 <Base title={`${data.title} — Mael`} description={data.summary} image={m.cover.src}>
   <article class="case">
-    <header class="case-head">
+    <header class="case-head" data-color={data.color} data-ink-color={data.ink}>
       <p class="eyebrow"><a href="/#trabajo">← Trabajo</a> · {data.year}</p>
-      <h1>{data.title}</h1>
+      <h1 class="display">{data.title}</h1>
       <p class="lede">{data.summary}</p>
       <dl class="sheet">
         <div><dt>Mi rol</dt><dd>{data.role}</dd></div>
@@ -41,7 +41,7 @@ const { Content } = await render(project);
     <ul class="case-gallery">
       {m.gallery.map((g, i) => <li><img src={g.src} width={g.w} height={g.h} alt={`${data.title}: imagen ${i + 1}`} loading="lazy" decoding="async" /></li>)}
     </ul>
-    <a class="next" href={`/proyectos/${next.id}/`}><span class="eyebrow">Siguiente</span>{next.data.title} →</a>
+    <a class="next" href={`/proyectos/${next.id}/`} data-cursor="Siguiente"><span>Siguiente proyecto</span><strong class="display">{next.data.title} →</strong></a>
   </article>
   <Player />
 </Base>

@@ -1,13 +1,14 @@
 ---
-import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/inter-tight';
+import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 
 interface Props { title?: string; description?: string; image?: string }
 const {
   title = 'Mael — Miguel Echavarría · Diseñador interactivo y editor de video',
   description = 'Portafolio de Miguel Echavarría (Mael): diseño interactivo, edición de video, motion graphics e identidad visual. Medellín / Boston.',
-  image = '/media/strip.webp',
+  image = '/media/hero-reel.webp',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 ---
@@ -16,30 +17,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline src="/theme.js"></script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#f2ede4" />
+    <link rel="icon" href="/logo-mael.png" type="image/png" />
+    <meta name="theme-color" content="#d7262e" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(image, canonical)} />
-    <script is:inline src="/theme.js"></script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
     <header class="bar">
-      <a class="brand" href="/" aria-label="Mael, inicio"><span class="dot" aria-hidden="true"></span>Mael</a>
+      <a class="brand" href="/" aria-label="Mael, inicio" data-cursor="Inicio"><span class="logo" aria-hidden="true"></span></a>
       <nav aria-label="Principal">
         <a href="/#trabajo">Trabajo</a>
-        <a href="/#sobre-mi">Sobre mí</a>
+        <a href="/#archivo">Archivo</a>
         <a href="/#contacto">Contacto</a>
       </nav>
       <span class="tc" aria-hidden="true" data-page-tc>00:00:00:00</span>
       <button class="ink" type="button" data-ink aria-pressed="false" aria-label="Activar modo oscuro">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5C8 1.5 3.5 6.6 3.5 9.7a4.5 4.5 0 0 0 9 0C12.5 6.6 8 1.5 8 1.5Z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5C8 1.5 3.5 6.6 3.5 9.7a4.5 4.5 0 0 0 9 0C12.5 6.6 8 1.5 8 1.5Z" /></svg>
       </button>
     </header>
     <main id="main"><slot /></main>
@@ -47,6 +48,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
       <span>© {new Date().getFullYear()} Miguel Echavarría · Mael</span>
       <a href="https://www.behance.net/code-mael" rel="noopener noreferrer" target="_blank">Behance ↗</a>
     </footer>
+    <div class="cursor" aria-hidden="true"><span data-cursor-label></span></div>
     <script>
       import '../scripts/page.ts';
     </script>

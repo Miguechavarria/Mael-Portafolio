@@ -7,6 +7,8 @@ client: Marca de ropa urbana neopunk
 role: Identidad visual y logo
 tools: [Illustrator, Photoshop]
 summary: "Logo e identidad para una marca de ropa urbana que toma el vacío como concepto."
+color: "#e9e3d6"
+ink: "#121110"
 media: { dir: void }
 ---
 ## Reto

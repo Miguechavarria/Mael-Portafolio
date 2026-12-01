@@ -7,6 +7,8 @@ role: Campaña y sistema gráfico, en equipo
 tools: [Illustrator, Photoshop]
 summary: "Campaña y sistema gráfico para revivir el pasillo Cervantes del centro de Medellín."
 credits: Con Santiago Duque Cortés y Alejandra Bustamante.
+color: "#7a2b1d"
+ink: "#f3ecdf"
 media: { dir: cervantes }
 ---
 ## Reto

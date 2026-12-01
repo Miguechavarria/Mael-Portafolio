@@ -19,7 +19,7 @@ const tc = (frame: number) => {
   return `00:${p(Math.floor(s / 60))}:${p(s % 60)}:${p(frame % 24)}`;
 };
 
-export function initSequence(section: HTMLElement) {
+export function initSequence(section: HTMLElement, external?: () => number) {
   const seq: Sequence = JSON.parse(section.dataset.seq!);
   const canvas = section.querySelector('canvas')!;
   const ctx = canvas.getContext('2d')!;
@@ -71,11 +71,11 @@ export function initSequence(section: HTMLElement) {
     if (bar) bar.style.transform = `scaleX(${p})`;
   }
 
-  const progress = () => {
+  const progress = external ?? (() => {
     const r = section.getBoundingClientRect();
     const run = r.height - innerHeight;
     return run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0.5;
-  };
+  });
 
   // Carga progresiva: primero la hoja de baja (o la 1.ª imagen), luego el resto en orden.
   async function fetchAll() {

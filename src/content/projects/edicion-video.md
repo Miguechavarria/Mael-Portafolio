@@ -7,6 +7,8 @@ client: UNIMINUTO Antioquia–Chocó
 role: Edición y motion graphics
 tools: [Premiere Pro, After Effects]
 summary: "Cuatro videos verticales para las redes oficiales de la universidad, del brief del área al corte final."
+color: "#1d3fb0"
+ink: "#ffd23f"
 media: { dir: edicion-video }
 ---
 ## Reto

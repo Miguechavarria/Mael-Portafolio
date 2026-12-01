@@ -15,6 +15,8 @@ const projects = defineCollection({
     tools: z.array(z.string()),
     summary: z.string(),
     credits: z.string().optional(),
+    color: z.string().default('#1b1916'), // fondo del capítulo
+    ink: z.string().default('#f3ecdf'), // texto del capítulo
     media: z.object({ dir: z.string() }),
   }),
 });
