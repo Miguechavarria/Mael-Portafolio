@@ -20,11 +20,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0b0a09" />
+    <meta name="theme-color" content="#f2ede4" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(image, canonical)} />
+    <script is:inline src="/theme.js"></script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
   </head>
   <body>
@@ -37,6 +38,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
         <a href="/#contacto">Contacto</a>
       </nav>
       <span class="tc" aria-hidden="true" data-page-tc>00:00:00:00</span>
+      <button class="ink" type="button" data-ink aria-pressed="false" aria-label="Activar modo oscuro">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5C8 1.5 3.5 6.6 3.5 9.7a4.5 4.5 0 0 0 9 0C12.5 6.6 8 1.5 8 1.5Z"/></svg>
+      </button>
     </header>
     <main id="main"><slot /></main>
     <footer class="foot">

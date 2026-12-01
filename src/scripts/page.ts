@@ -1,3 +1,4 @@
+import './ink';
 import { initSequence } from './sequence';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,15 +1,27 @@
+/* Claro por defecto; el oscuro solo se activa con el botón de tinta (nunca por el sistema). */
 :root {
+  --bg: #f2ede4;
+  --surface: #e7e0d3;
+  --line: rgb(20 17 14 / 0.14);
+  --text: #14110e;
+  --mute: #635c52;
+  --amber: #a4550a;
+  color-scheme: light;
+}
+.dark {
   --bg: #0b0a09;
   --surface: #151210;
   --line: rgb(239 232 220 / 0.12);
   --text: #efe8dc;
   --mute: #9a9184;
   --amber: #ffb347;
+  color-scheme: dark;
+}
+:root {
   --serif: 'Fraunces Variable', Georgia, serif;
   --sans: 'Inter Tight Variable', system-ui, sans-serif;
   --pad: clamp(1.25rem, 4vw, 3.5rem);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
@@ -42,7 +54,7 @@ p { margin: 0; text-wrap: pretty; }
   font: 500 0.9375rem/1 var(--sans); text-decoration: none; cursor: pointer;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.16s var(--ease);
 }
-.btn:hover { background: var(--amber); border-color: var(--amber); color: #000; }
+.btn:hover { background: var(--amber); border-color: var(--amber); color: var(--bg); }
 .btn:active { transform: scale(0.97); }
 .btn.ghost { background: transparent; color: var(--text); border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--amber); color: var(--amber); }
@@ -51,7 +63,7 @@ p { margin: 0; text-wrap: pretty; }
 /* Barra */
 .bar {
   position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; gap: 1.5rem;
-  padding: 0.9rem var(--pad); background: linear-gradient(var(--bg), rgb(11 10 9 / 0));
+  padding: 0.9rem var(--pad); background: linear-gradient(var(--bg), transparent);
 }
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; font: 500 1.125rem/1 var(--serif); text-decoration: none; }
 .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); }
@@ -201,3 +213,17 @@ p { margin: 0; text-wrap: pretty; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(2rem); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+
+/* Botón de tinta: negro en claro; al activar, la tinta sale de él y cubre la página (View Transitions). */
+.ink {
+  position: relative; width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: #14110e; color: #f2ede4; display: grid; place-items: center;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.16s var(--ease);
+}
+.ink:active { transform: scale(0.92); }
+.ink svg { width: 1rem; height: 1rem; }
+.dark .ink { background: #f2ede4; color: #14110e; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+html.ink-out::view-transition-old(root) { z-index: 2; } /* al recoger, la capa oscura vieja queda encima y se encoge */
+html.ink-out::view-transition-new(root) { z-index: 1; }
