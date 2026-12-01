@@ -2,7 +2,6 @@ import type { Sequence } from '../lib/media';
 
 // Secuencia que avanza con el scroll: la sección es alta y su escenario es sticky;
 // el progreso dentro de la sección elige el fotograma (sprites) o mezcla dos imágenes.
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((ok, fail) => {
@@ -98,5 +97,5 @@ export function initSequence(section: HTMLElement, external?: () => number) {
     }
   }, { rootMargin: '150% 0px' }).observe(section);
 
-  return () => { if (started) draw(reduce.matches ? 0.5 : progress()); };
+  return () => { if (started) draw(progress()); };
 }

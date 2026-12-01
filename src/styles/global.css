@@ -243,13 +243,4 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: 0
 @keyframes page-out { to { scale: 0.94; opacity: 0.4; } }
 @keyframes page-in { from { clip-path: inset(100% 0 0 0 round 3rem 3rem 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
 
-/* Sin movimiento: todo a su altura natural, sin zoom ni escenarios fijos. */
-.reduce .hero { height: 100svh; }
-.reduce .theatre { height: auto; }
-.reduce .theatre-stage { position: static; height: auto; overflow: visible; }
-.reduce .chapter { position: relative; min-height: 100svh; visibility: visible; }
-.reduce .chapter-title { translate: -50% -58%; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
-  @view-transition { navigation: none; }
-}
+

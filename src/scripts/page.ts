@@ -2,10 +2,10 @@ import Lenis from 'lenis';
 import './ink';
 import { initSequence } from './sequence';
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// No se usa prefers-reduced-motion: Windows lo activa al apagar 'Efectos de animación' y dejaba
+// el sitio sin nada. Todo el movimiento va atado al scroll del usuario, no corre solo.
 const fine = matchMedia('(pointer: fine)').matches;
 const root = document.documentElement;
-if (reduce) root.classList.add('reduce');
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -17,7 +17,7 @@ const progressOf = (el: HTMLElement) => {
 };
 
 // Scroll suave con inercia (Lenis). Sin él con "reducir movimiento".
-const lenis = reduce ? null : new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 });
+const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 });
 
 const tasks: (() => void)[] = [];
 
@@ -26,8 +26,7 @@ const hero = document.querySelector<HTMLElement>('[data-hero]');
 const mask = document.querySelector<SVGSVGElement>('[data-hero-mask]');
 const heroCopy = document.querySelector<HTMLElement>('[data-hero-copy]');
 const heroVideo = hero?.querySelector('video');
-if (reduce) heroVideo?.pause();
-if (hero && mask && !reduce) {
+if (hero && mask) {
   let word = mask.querySelector('text')!;
   let origin = '';
   const setOrigin = () => {
@@ -87,11 +86,11 @@ if (theatre) {
   const players = chapters.map((ch, i) => {
     ch.style.setProperty('--c', ch.dataset.color!);
     ch.style.setProperty('--k', ch.dataset.inkColor!);
-    return initSequence(ch, () => (reduce ? 0.5 : clamp(progressOf(theatre) * n - i)));
+    return initSequence(ch, () => clamp(progressOf(theatre) * n - i));
   });
   const title = chapters.map((c) => c.querySelector<HTMLElement>('[data-title]')!);
   const media = chapters.map((c) => c.querySelector<HTMLElement>('.chapter-media')!);
-  if (!reduce) tasks.push(() => {
+  tasks.push(() => {
     const P = progressOf(theatre) * n;
     const cur = Math.min(n - 1, Math.floor(P));
     chapters.forEach((ch, i) => {
@@ -113,14 +112,13 @@ if (theatre) {
       chapters.forEach((ch, i) => { ch.inert = i !== cur; });
     }
   });
-  else players.forEach((u) => u());
 }
 
 // ── Archivo: carrusel 3D solo en escritorio con WebGL; si no, queda la lista horizontal.
 const archive = document.querySelector<HTMLElement>('[data-archive]');
 const host = archive?.querySelector<HTMLElement>('[data-carousel]');
 const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-if (archive && host && !reduce && gl && fine && innerWidth >= 900) {
+if (archive && host && gl && fine && innerWidth >= 900) {
   let progress = 0;
   tasks.push(() => { progress = progressOf(archive); });
   new IntersectionObserver(([e], io) => {
@@ -155,12 +153,12 @@ function tick() {
     pageTc.textContent = `${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}:${p2(f % 24)}`;
   }
 }
-if (lenis) lenis.on('scroll', tick); else addEventListener('scroll', () => requestAnimationFrame(tick), { passive: true });
+lenis.on('scroll', tick);
 addEventListener('resize', tick, { passive: true });
 tick();
 
 // ── Cursor contextual ("Ver", "Play") solo con puntero fino.
-if (fine && !reduce) import('./cursor').then((m) => m.initCursor());
+if (fine) import('./cursor').then((m) => m.initCursor());
 
 // ── Video con sonido en <dialog>: el src se asigna solo al abrir.
 const dialog = document.querySelector<HTMLDialogElement>('[data-player]');
@@ -171,11 +169,11 @@ document.addEventListener('click', (e) => {
   video.poster = btn.dataset.poster ?? '';
   video.src = btn.dataset.play!;
   dialog.querySelector('[data-player-title]')!.textContent = btn.dataset.title ?? '';
-  lenis?.stop();
+  lenis.stop();
   dialog.showModal();
   video.play().catch(() => {});
 });
-dialog?.addEventListener('close', () => { video!.pause(); video!.removeAttribute('src'); video!.load(); lenis?.start(); });
+dialog?.addEventListener('close', () => { video!.pause(); video!.removeAttribute('src'); video!.load(); lenis.start(); });
 dialog?.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
 
 // ── Copiar correo.

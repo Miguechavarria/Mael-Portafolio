@@ -16,8 +16,7 @@ btn?.addEventListener('click', () => {
     try { localStorage.setItem('theme', toDark ? 'dark' : 'light'); } catch {}
     sync();
   };
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !document.startViewTransition) return apply();
+  if (!document.startViewTransition) return apply();
 
   const r = btn.getBoundingClientRect();
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
