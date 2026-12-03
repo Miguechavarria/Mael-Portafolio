@@ -36,7 +36,8 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
   </section>
 
   <!-- Teatro: un escenario fijo; cada proyecto es un capítulo y entre capítulos hay un movimiento de cámara distinto. -->
-  <section class="theatre" id="trabajo" data-theatre aria-label="Trabajo seleccionado" data-count={featured.length}>
+  <section class="theatre" data-theatre aria-label="Trabajo seleccionado" data-count={featured.length}>
+    <span class="anchor" id="trabajo"></span>
     <div class="theatre-stage">
       {featured.map((p, i) => {
         const m = mediaFor(p.id);
@@ -76,7 +77,8 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
   </section>
 
   <!-- Archivo: carrusel 3D curvo que gira con el scroll (escritorio); lista horizontal en móvil. -->
-  <section class="archive" id="archivo" data-archive aria-labelledby="archivo-t">
+  <section class="archive" data-archive aria-labelledby="archivo-t">
+    <span class="anchor" id="archivo"></span>
     <div class="archive-stage">
       <h2 id="archivo-t" class="archive-title">Archivo</h2>
       <div class="archive-3d" data-carousel={JSON.stringify(cards)} aria-hidden="true"></div>
