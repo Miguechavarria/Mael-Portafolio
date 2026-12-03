@@ -10,7 +10,7 @@ summary: "Un espacio transformado en recorrido interactivo de tres módulos para
 color: "#050505"
 ink: "#ffffff"
 accents: ["#2dd4da", "#a6de0b"]
-logo: /media/ecoxfera/logo.png
+logo: /logos/ecoxfera.png
 quote: "Un puente entre lo *natural* y lo *tecnológico*"
 motif: metaballs
 media: { dir: ecoxfera }

@@ -40,8 +40,8 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
     <div class="theatre-stage">
       {featured.map((p, i) => {
         const m = mediaFor(p.id);
-        const loop = m.videos[0] && u(`/media/${p.id}/loop`);
-        const vertical = m.videos[0] ? m.videos[0].h > m.videos[0].w : m.sequence.type === 'sprite' && m.sequence.fh > m.sequence.fw;
+        const loop = m.loop;
+        const vertical = loop ? loop.h > loop.w : false;
         const word = p.data.title.replace(/ para .*/, '');
         return (
           <article class:list={['chapter', { vertical }]} data-chapter={i} data-seq={loop ? undefined : JSON.stringify(m.sequence)} data-word={word} data-accents={JSON.stringify(p.data.accents ?? [p.data.ink])} data-color={p.data.color} data-ink-color={p.data.ink} aria-labelledby={`c-${p.id}`}>
@@ -49,7 +49,7 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
             <p class="chapter-title" aria-hidden="true"><span>{word} — {word} — </span><span>{word} — {word} — </span></p>
             <figure class="chapter-media" data-cursor={m.videos[0] ? 'Play' : 'Ver'}>
               {loop
-                ? <video class="screen" src={loop + '.mp4'} poster={loop + '.webp'} muted loop playsinline preload="none" aria-hidden="true"></video>
+                ? <video class="screen" src={loop.src} poster={loop.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
                 : <canvas class="screen" aria-hidden="true"></canvas>}
               <figcaption class="chapter-tc"><span class="rec" aria-hidden="true"></span><span data-tc>00:00:00:00</span></figcaption>
             </figure>
@@ -111,7 +111,7 @@ const cards = all.map((p) => ({ id: p.id, title: p.data.title, role: p.data.role
       <button class="btn" type="button" data-copy={MAIL}>Copiar correo</button>
       <a class="btn ghost" href="https://www.behance.net/code-mael" rel="noopener noreferrer" target="_blank">Behance ↗</a>
     </div>
-    <!-- shortcut: sin formulario porque GitHub Pages no ejecuta functions/api/contact.js; reactivarlo al pasar a Cloudflare Pages. -->
+    <!-- shortcut: sin formulario porque GitHub Pages no ejecuta functions/api/contact.js. Al pasar a Cloudflare Pages, recuperar el formulario y su envío desde el commit 68784d5. -->
   </section>
   <Player />
 </Base>

@@ -60,24 +60,11 @@
    "dur": 5
   }
  ],
- "sequence": {
-  "type": "sprite",
-  "frames": 72,
-  "fw": 360,
-  "fh": 202,
-  "cols": 8,
-  "rows": 3,
-  "sheets": [
-   "/media/ecoxfera/seq-1.webp",
-   "/media/ecoxfera/seq-2.webp",
-   "/media/ecoxfera/seq-3.webp"
-  ],
-  "lo": {
-   "src": "/media/ecoxfera/seq-lo.webp",
-   "fw": 96,
-   "fh": 54,
-   "cols": 12
-  }
+ "loop": {
+  "src": "/media/ecoxfera/loop.mp4",
+  "poster": "/media/ecoxfera/loop.webp",
+  "w": 960,
+  "h": 540
  },
  "cover": {
   "src": "/media/ecoxfera/g01.webp",

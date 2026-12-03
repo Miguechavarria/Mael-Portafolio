@@ -13,7 +13,7 @@
     "media": "node scripts/media.mjs",
     "test": "node --test tests/",
     "hero-reel": "node scripts/hero-reel.mjs",
-    "chapter-loops": "node scripts/chapter-loops.mjs"
+    "check": "astro check"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
@@ -23,8 +23,10 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@types/three": "^0.187.0",
     "ffmpeg-static": "^5.3.0",
+    "typescript": "^6.0.3",
     "yaml": "^2.9.1"
   }
 }

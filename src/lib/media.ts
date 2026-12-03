@@ -1,8 +1,7 @@
 export type Img = { src: string; w: number; h: number };
-export type Sequence =
-  | { type: 'sprite'; frames: number; fw: number; fh: number; cols: number; rows: number; sheets: string[]; lo: { src: string; fw: number; fh: number; cols: number } }
-  | { type: 'images'; frames: string[]; w: number; h: number };
-export type Media = { gallery: Img[]; videos: (Img & { poster: string; dur: number })[]; sequence: Sequence; cover: Img };
+export type Sequence = { frames: string[]; w: number; h: number }; // imágenes que se funden en el capítulo
+// Proyectos con video traen `loop` (clip mudo del capítulo); los demás, `sequence`.
+export type Media = { gallery: Img[]; videos: (Img & { poster: string; dur: number })[]; cover: Img; loop?: Img & { poster: string }; sequence?: Sequence };
 
 // Prefijo de la base del sitio (p. ej. /Mael-Portafolio) para rutas absolutas de /public.
 export const u = (p: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + p;

@@ -36,28 +36,15 @@
    "dur": 46
   }
  ],
- "sequence": {
-  "type": "sprite",
-  "frames": 72,
-  "fw": 360,
-  "fh": 640,
-  "cols": 8,
-  "rows": 3,
-  "sheets": [
-   "/media/edicion-video/seq-1.webp",
-   "/media/edicion-video/seq-2.webp",
-   "/media/edicion-video/seq-3.webp"
-  ],
-  "lo": {
-   "src": "/media/edicion-video/seq-lo.webp",
-   "fw": 96,
-   "fh": 170,
-   "cols": 12
-  }
- },
  "cover": {
   "src": "/media/edicion-video/g01.webp",
   "w": 808,
   "h": 632
+ },
+ "loop": {
+  "src": "/media/edicion-video/loop.mp4",
+  "poster": "/media/edicion-video/loop.webp",
+  "w": 360,
+  "h": 640
  }
 }
